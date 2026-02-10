@@ -1,6 +1,6 @@
 class AppConfig {
   // WebSocket Configuration
-  static const String wsUrl = 'ws://10.0.46.137:8080'; // Your computer's IP for USB debugging
+  static const String wsUrl = 'wss://routesync-edi2.onrender.com'; // Your computer's IP for USB debugging
 
   // For production, use your deployed server:
   // static const String wsUrl = 'ws://your-railway-app.railway.app';

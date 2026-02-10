@@ -200,6 +200,9 @@ const server = http.createServer((req, res) => {
   }
 });
 
-server.listen(PORT + 1, () => {
-  console.log(`🌐 HTTP health check available at http://localhost:${PORT + 1}/health`);
-});
+// Start HTTP server on PORT + 1, but only if not in production
+if (process.env.NODE_ENV !== 'production') {
+  server.listen(PORT + 1, () => {
+    console.log(`🌐 HTTP health check available at http://localhost:${PORT + 1}/health`);
+  });
+}
