@@ -1,0 +1,12 @@
+{
+  "name": "driver-location-server",
+  "version": "1.0.0",
+  "description": "Simple WebSocket server to receive driver location data",
+  "main": "simple_websocket_server.js",
+  "scripts": {
+    "start": "node simple_websocket_server.js"
+  },
+  "dependencies": {
+    "ws": "^8.14.2"
+  }
+}
