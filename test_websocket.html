@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .connected { background-color: #d4edda; color: #155724; }
+        .disconnected { background-color: #f8d7da; color: #721c24; }
+        .log { background-color: #f8f9fa; padding: 10px; height: 300px; overflow-y: scroll; border: 1px solid #ddd; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>WebSocket Connection Test</h1>
+    
+    <div id="status" class="status disconnected">Disconnected</div>
+    
+    <button onclick="connect()">Connect</button>
+    <button onclick="disconnect()">Disconnect</button>
+    <button onclick="sendTestLocation()">Send Test Location</button>
+    <button onclick="clearLog()">Clear Log</button>
+    
+    <h3>Connection Log:</h3>
+    <div id="log" class="log"></div>
+
+    <script>
+        let ws = null;
+        const statusDiv = document.getElementById('status');
+        const logDiv = document.getElementById('log');
+        
+        // Try both local and production servers
+        const servers = [
+            'ws://localhost:8080',
+            'wss://routesync-edi2.onrender.com'
+        ];
+        let currentServerIndex = 0;
+
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `[${timestamp}] ${message}<br>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function updateStatus(connected, message) {
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${connected ? 'connected' : 'disconnected'}`;
+        }
+
+        function connect() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                log('Already connected');
+                return;
+            }
+
+            const serverUrl = servers[currentServerIndex];
+            log(`Attempting to connect to: ${serverUrl}`);
+            updateStatus(false, 'Connecting...');
+
+            ws = new WebSocket(serverUrl);
+
+            ws.onopen = function() {
+                log(`✅ Connected to ${serverUrl}`);
+                updateStatus(true, `Connected to ${serverUrl}`);
+            };
+
+            ws.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                log(`📥 Received: ${JSON.stringify(data, null, 2)}`);
+            };
+
+            ws.onclose = function() {
+                log('🔌 Connection closed');
+                updateStatus(false, 'Disconnected');
+                
+                // Try next server if available
+                if (currentServerIndex < servers.length - 1) {
+                    currentServerIndex++;
+                    setTimeout(() => {
+                        log(`Trying next server...`);
+                        connect();
+                    }, 2000);
+                }
+            };
+
+            ws.onerror = function(error) {
+                log(`❌ WebSocket error: ${error}`);
+                updateStatus(false, 'Connection Error');
+            };
+        }
+
+        function disconnect() {
+            if (ws) {
+                ws.close();
+                ws = null;
+                log('Disconnected by user');
+                updateStatus(false, 'Disconnected');
+            }
+        }
+
+        function sendTestLocation() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                log('❌ Not connected to server');
+                return;
+            }
+
+            const testData = {
+                type: 'driver_location',
+                busId: 'test_bus_001',
+                busName: 'Test Route 42',
+                driverName: 'Test Driver',
+                lat: 26.5489 + (Math.random() - 0.5) * 0.01,
+                lng: 80.2266 + (Math.random() - 0.5) * 0.01,
+                timestamp: new Date().toISOString()
+            };
+
+            ws.send(JSON.stringify(testData));
+            log(`📤 Sent test location: ${JSON.stringify(testData, null, 2)}`);
+        }
+
+        function clearLog() {
+            logDiv.innerHTML = '';
+        }
+
+        // Auto-connect on page load
+        window.onload = function() {
+            log('WebSocket Test Tool loaded');
+            connect();
+        };
+    </script>
+</body>
+</html>

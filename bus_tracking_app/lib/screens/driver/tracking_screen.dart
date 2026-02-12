@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../services/location_service.dart';
+import '../../services/websocket_location_service.dart';
 
 class TrackingScreen extends StatefulWidget {
   final String busId;
@@ -17,7 +17,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<LocationService>(
+    return Consumer<WebSocketLocationService>(
       builder: (context, locationService, child) {
         return Scaffold(
           appBar: AppBar(
@@ -30,19 +30,19 @@ class _TrackingScreenState extends State<TrackingScreen> {
               // Status Bar
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.all(16),
+                padding: const EdgeInsets.all(16),
                 color: Colors.green[100],
                 child: Row(
                   children: [
-                    Icon(Icons.gps_fixed, color: Colors.green),
-                    SizedBox(width: 8),
+                    const Icon(Icons.gps_fixed, color: Colors.green),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Tracking Active - Bus ${widget.busId}',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           Text(
                             'Route: ${widget.route}',
@@ -51,13 +51,32 @@ class _TrackingScreenState extends State<TrackingScreen> {
                         ],
                       ),
                     ),
+                    // Connection Status
+                    Row(
+                      children: [
+                        Icon(
+                          locationService.isConnected ? Icons.wifi : Icons.wifi_off,
+                          color: locationService.isConnected ? Colors.green : Colors.red,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          locationService.connectionStatus,
+                          style: TextStyle(
+                            color: locationService.isConnected ? Colors.green : Colors.red,
+                            fontSize: 10,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ),
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.red,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text(
+                      child: const Text(
                         'LIVE',
                         style: TextStyle(
                           color: Colors.white,

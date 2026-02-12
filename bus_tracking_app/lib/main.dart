@@ -1,21 +1,17 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:web_socket_channel/web_socket_channel.dart';
 import 'config.dart';
 import 'screens/bus_selection_page.dart';
 import 'screens/passenger/chatbot_screen.dart';
 import 'screens/passenger/passenger_map_screen.dart';
 
 void main() {
-  runApp(const RouteSyncPassenger());
+  runApp(const RouteSyncApp());
 }
 
-class RouteSyncPassenger extends StatelessWidget {
-  const RouteSyncPassenger({super.key});
+class RouteSyncApp extends StatelessWidget {
+  const RouteSyncApp({super.key});
 
   @override
   Widget build(BuildContext context) {

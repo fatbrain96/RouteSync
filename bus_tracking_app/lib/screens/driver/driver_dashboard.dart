@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../services/location_service.dart';
+import '../../services/websocket_location_service.dart';
 import 'tracking_screen.dart';
 
 class DriverDashboard extends StatefulWidget {
@@ -28,7 +28,7 @@ class _DriverDashboardState extends State<DriverDashboard> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<LocationService>(
+    return Consumer<WebSocketLocationService>(
       builder: (context, locationService, child) {
         return Scaffold(
           appBar: AppBar(
@@ -60,7 +60,7 @@ class _DriverDashboardState extends State<DriverDashboard> {
                             border: OutlineInputBorder(),
                             prefixIcon: Icon(Icons.directions_bus),
                           ),
-                          value: _selectedBusId,
+                          initialValue: _selectedBusId,
                           items: _buses.map((busId) {
                             return DropdownMenuItem(
                               value: busId,
@@ -80,7 +80,7 @@ class _DriverDashboardState extends State<DriverDashboard> {
                             border: OutlineInputBorder(),
                             prefixIcon: Icon(Icons.route),
                           ),
-                          value: _selectedRoute,
+                          initialValue: _selectedRoute,
                           items: _routes.map((route) {
                             return DropdownMenuItem(
                               value: route,
@@ -108,10 +108,29 @@ class _DriverDashboardState extends State<DriverDashboard> {
                     padding: const EdgeInsets.all(16.0),
                     child: Column(
                       children: [
-                        Icon(
-                          locationService.isTracking ? Icons.gps_fixed : Icons.gps_off,
-                          size: 48,
-                          color: locationService.isTracking ? Colors.green : Colors.red,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              locationService.isTracking ? Icons.gps_fixed : Icons.gps_off,
+                              size: 32,
+                              color: locationService.isTracking ? Colors.green : Colors.red,
+                            ),
+                            const SizedBox(width: 16),
+                            Icon(
+                              locationService.isConnected ? Icons.wifi : Icons.wifi_off,
+                              size: 24,
+                              color: locationService.isConnected ? Colors.green : Colors.red,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              locationService.connectionStatus,
+                              style: TextStyle(
+                                color: locationService.isConnected ? Colors.green : Colors.red,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -187,25 +206,35 @@ class _DriverDashboardState extends State<DriverDashboard> {
     );
   }
 
-  Future<void> _toggleTracking(LocationService locationService) async {
+  Future<void> _toggleTracking(WebSocketLocationService locationService) async {
     if (locationService.isTracking) {
       // Stop tracking
       locationService.stopTracking();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Tracking stopped')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Tracking stopped')),
+        );
+      }
     } else {
       // Start tracking
       try {
-        await locationService.init(); // make sure Firebase is ready
-        await locationService.startTracking(_selectedBusId!);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Tracking started for Bus $_selectedBusId')),
+        await locationService.init(); // make sure WebSocket is ready
+        await locationService.startTracking(
+          _selectedBusId!,
+          busName: _selectedRoute,
+          driverName: 'Driver $_selectedBusId',
         );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Tracking started for Bus $_selectedBusId')),
+          );
+        }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to start tracking: $e')),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to start tracking: $e')),
+          );
+        }
       }
     }
   }

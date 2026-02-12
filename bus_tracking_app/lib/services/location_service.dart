@@ -88,7 +88,12 @@ class LocationService extends ChangeNotifier {
     _locationTimer = Timer.periodic(const Duration(seconds: 15), (timer) async {
       if (_isTracking) {
         try {
-          Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+          Position position = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              distanceFilter: 0,
+            ),
+          );
           _currentPosition = position;
 
           // ✅ Convert to address
@@ -165,7 +170,10 @@ class LocationService extends ChangeNotifier {
     }
 
     return await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 0,
+      ),
     );
   }
 
